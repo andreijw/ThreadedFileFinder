@@ -1,16 +1,27 @@
-# Sensor SDE Coding Project
-Sensor SDE Coding Project
+# ThreadedFileFinder
 
-# Problem Statement
-You are to write a command line application that searches a directory tree (i.e. - including subdirectories) for filenames that contain anywhere in them a specified substring.
-The application takes the directory to search as the first command line argument, followed by one or more substrings (literals, not wildcards) to search for:
+A small multithreaded C++20 command-line tool I built for fun, to practice thread synchronization and graceful shutdown with `std::jthread`.
+
+## What it does
+
+It searches a directory tree, including subdirectories, for filenames that contain any of the given substrings. Each substring gets its own scanning thread, and a separate thread prints the matches found so far on a timed interval.
+
 ```sh
-file-finder <dir> <substring1>[<substring2> [<substring3>]...]
+file-finder <dir> <substring1> [<substring2> [<substring3>]...]
 ```
+
+While it runs, you can type `dump` to print the current matches or `exit` to stop every thread and quit cleanly.
+
+Highlights:
+
+- One `std::jthread` per search string, all stopped through a shared `std::stop_source` for a clean shutdown
+- A mutex-guarded result list shared by the scanner threads
+- Runtime settings (thread cap, path length, dump interval) read from a `.env` file or environment variables
+- Standard library only, no third-party dependencies; built with CMake
 
 # Assumptions
 - C++20 is used for the project mainly for the jthread interruptible objects
-- Cross-platform c	++ project (created using CMake) needs testing on Linux and Mac systems. (Developed on Windows)
+- Cross-platform C++ project (created using CMake) needs testing on Linux and Mac systems. (Developed on Windows)
 - The application will be run from the command line with correct permissions such as read access to the directory and files. No ACL checks are performed or needed.
 - There won't be that many search strings to search for. The number of search strings will be capped at the number of CPU cores available on the system. This is to prevent the application from being too slow. If a lot of search strings are needed, then I could modify the code to have a single thread search for a batch of strings, or increase the thread cap.
 - Each search string will run on a thread, if all threads complete their scan, the application will exit without needing to wait for the exit command. This is to avoid just looping forever.
@@ -47,7 +58,7 @@ file-finder <dir> <substring1>[<substring2> [<substring3>]...]
 - The project is built using CMake, the CMakeLists.txt file is provided in the root directory. I was building it through VS 2022, but it can also be built manually as long as you have CMake and a C++ compiler installed.
 - The project is built using the following commands:
 ```sh
-mdkir out
+mkdir out
 cd out
 cmake -DCMAKE_BUILD_TYPE=Release ..
 make 
